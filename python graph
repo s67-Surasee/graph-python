@@ -1,0 +1,54 @@
+import numpy as np
+import matplotlib.pyplot as plt
+
+# 1. Experimental data
+# R2 measured values [ohm]
+R2 = np.array([
+    9.2, 249, 495, 745, 995, 1251, 1521, 1749, 2003,
+    2270, 2500, 2740, 3040, 3220, 3480, 3770, 3980
+])
+
+# V(R2) [V]
+V = np.array([
+    0.002, 0.069, 0.130, 0.184, 0.233, 0.277, 0.318, 0.351, 0.383,
+    0.158, 0.169, 0.183, 0.199, 0.209, 0.222, 0.236, 0.246
+])
+
+# I(R2) [mA]
+I_mA = np.array([
+    0.104, 0.103, 0.101, 0.099, 0.097, 0.096, 0.094, 0.092, 0.092,
+    0.099, 0.099, 0.099, 0.098, 0.098, 0.097, 0.097, 0.097
+])
+
+# 2. Calculate power P(R2) [mW]
+#    P[mW] = V[V] * I[mA]
+P_mW = V * I_mA
+
+# print values to check
+for r, p in zip(R2, P_mW):
+    print(f"R2 = {r:6.1f} ohm,  P(R2) = {p:.6f} mW")
+
+# 3. Polynomial curve fitting (degree > 1, e.g. 2)
+degree = 5
+coeffs = np.polyfit(R2, P_mW, degree)
+poly = np.poly1d(coeffs)
+
+print("\nPolynomial coefficients (highest power first):")
+print(coeffs)
+
+R2_fit = np.linspace(min(R2), max(R2), 400)
+P_fit = poly(R2_fit)
+
+# 4. Plot P(R2) vs R2 (non-linear plot)
+plt.figure()
+plt.scatter(R2, P_mW, label="Experimental data")
+
+plt.plot(R2_fit, P_fit, label=f"Polynomial fit (degree {degree})")
+
+plt.xlabel("R2 Resistance [Ω]")
+plt.ylabel("Power dissipated in R2, P(R2) [mW]")
+plt.title("P(R2) vs R2 with Polynomial Curve Fitting")
+plt.grid(True)
+plt.legend()
+plt.tight_layout()
+plt.show()
